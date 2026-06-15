@@ -1,0 +1,172 @@
+{% extends "base_publik.html" %}
+{% block title %}Rekomendasi Wisata{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Styling form panel & wrap */
+  .rek-wrap { max-width:1100px; margin:40px auto; padding:0 24px 80px; }
+  .rek-grid { display:grid; grid-template-columns:360px 1fr; gap:32px; }
+  @media(max-width:768px){ .rek-grid{ grid-template-columns:1fr; } }
+  .form-panel { background:#fff; border-radius:20px; padding:28px; box-shadow:0 4px 25px rgba(0,0,0,.06); height:fit-content; border: 1px solid #f0f4f8; }
+  .fg { margin-bottom:16px; }
+  .fg label { display:block; font-size:13px; font-weight:700; color:#1a1a2e; margin-bottom:6px; }
+  .fg input[type=range] { width:100%; accent-color:#FAA935; }
+  .value-display { font-size:20px; font-weight:800; color:#FAA935; text-align:center; margin:4px 0 2px; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .minat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .minat-cb { background:#f7f9fc; border:1.5px solid #e2e8f0; border-radius:8px; padding:7px 8px; cursor:pointer; font-size:11px; display:flex; align-items:center; gap:5px; transition: all 0.2s; }
+  .minat-cb:has(input:checked) { background:#FFF3E0; border-color:#FAA935; color:#FAA935; font-weight: 600; }
+  .btn-cari { width:100%; padding:13px; background:#FAA935; color:white; border:none; border-radius:12px; font-weight:800; cursor:pointer; transition: background 0.2s; }
+  .btn-cari:hover { background: #e09224; }
+
+  /* PERBAIKAN STYLING: HASIL PENCARIAN REKOMENDASI */
+  .result-title { font-size: 18px; font-weight: 800; color: #1a1a2e; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .paket-rec-card { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #eef2f5; display: flex; gap: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: all 0.3s ease; }
+  .paket-rec-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.06); border-color: #FAA935; }
+  .paket-rec-img { width: 140px; height: 105px; object-fit: cover; border-radius: 12px; border: 1px solid #f0f0f0; }
+  .match-badge { font-size: 11px; font-weight: 700; background: #E8F5E9; color: #2E7D32; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+  .filter-badge { font-size: 11px; font-weight: 700; background: #E3F2FD; color: #1565C0; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-pesan-rec { background: #FAA935; color: white; font-weight: 700; font-size: 12px; padding: 8px 16px; border-radius: 8px; transition: background 0.2s; text-decoration: none; display: inline-block; }
+  .btn-pesan-rec:hover { background: #e09224; color: white; text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rek-wrap">
+  <div class="text-center mb-8" data-aos="fade-down">
+    <h1 style="font-size:32px; font-weight:800; color:#1a1a2e; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <i data-lucide="bot" style="width: 36px; height: 36px; color: #FAA935;"></i> Rekomendasi Paket Wisata
+    </h1>
+    <p style="color:#666; font-size: 15px;">Temukan paket liburan ideal berbasis kecerdasan buatan dan penyesuaian budget cerdas</p>
+  </div>
+
+  <div class="rek-grid">
+    <div class="form-panel" data-aos="fade-right">
+      <form method="POST" action="/rekomendasi">
+        <div class="fg">
+          <label>Nama Anda</label>
+          <input type="text" name="nama" style="width:100%; padding:10px 14px; border:1.5px solid #e2e8f0; border-radius:10px; font-size: 14px; focus: outline-none;" placeholder="Masukkan nama Anda" value="{{ form_data.get('nama','') }}" required>
+        </div>
+
+        <div class="fg">
+          <label>Budget Maksimal</label>
+          <div class="value-display" id="budgetDisplay">Rp {{ "{:,}".format(form_data.get('budget',500000))|replace(',','.') }}</div>
+          <input type="range" name="budget" min="100000" max="2000000" step="50000" value="{{ form_data.get('budget',500000) }}" oninput="updateBudget(this.value)">
+        </div>
+
+        <div class="fg">
+          <label>Rating Minimum Paket</label>
+          <div class="value-display" id="ratingDisplay">
+            <i data-lucide="star" style="width: 18px; height: 18px; fill: #FAA935; color: #FAA935;"></i> 
+            <span id="ratingVal">{{ form_data.get('rating_min', '1.0') }}</span>
+          </div>
+          <input type="range" name="rating_min" min="1.0" max="5.0" step="0.1" value="{{ form_data.get('rating_min', 1.0) }}" oninput="updateRating(this.value)">
+        </div>
+
+        <div class="fg">
+          <label>Kota Tujuan Utama</label>
+          <select name="kota" style="width:100%; padding:10px 14px; border:1.5px solid #e2e8f0; border-radius:10px; font-size: 14px; background: #fff;" required>
+            <option value="">-- Pilih Kota Tujuan --</option>
+            {% for k in kota_list %}
+            <option value="{{ k }}" {% if form_data.get('kota')==k %}selected{% endif %}>{{ k }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="fg">
+          <label>Minat Liburan</label>
+          <div class="minat-grid">
+            {% for i, m in enumerate(minat_list) %}
+            <label class="minat-cb">
+              <input type="checkbox" name="{{ m }}" value="1" {% if form_data.get('minat_values') and form_data['minat_values'][i]==1 %}checked{% endif %} style="accent-color: #FAA935;">
+              {{ label_minat[i] }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn-cari">Proses Rekomendasi</button>
+      </form>
+    </div>
+
+    <div class="result-area" data-aos="fade-left">
+      {% if result %}
+        <h3 class="result-title">
+          <i data-lucide="sparkles" style="color: #FAA935; width: 20px; height: 20px;"></i> 
+          Hasil Analisis untuk {{ result.nama if result.nama else 'Anda' }}
+        </h3>
+        
+        {% if result.paket_list %}
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+          {% for item in result.paket_list %}
+            {% set p = item.paket %}
+            <div class="paket-rec-card">
+              <img src="{{ url_for('static', filename='img/paket/' + (p[8] if p[8] else 'default.jpg')) }}" class="paket-rec-img" onerror="this.src='https://via.placeholder.com/140x105'">
+              
+              <div style="display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                    <h4 style="font-size: 16px; font-weight: 700; color: #1a1a2e; margin: 0;">{{ p[1] }}</h4>
+                    
+                    {% if result.mode == 'ml' and item.cocok is not none %}
+                      <span class="match-badge">
+                        <i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> {{ item.cocok }}% Cocok
+                      </span>
+                    {% else %}
+                      <span class="filter-badge">
+                        <i data-lucide="filter" style="width: 12px; height: 12px;"></i> Sesuai Filter
+                      </span>
+                    {% endif %}
+                  </div>
+                  
+                  <p style="font-size: 12px; color: #718096; margin: 6px 0 0; display: flex; align-items: center; gap: 12px;">
+                    <span style="display: inline-flex; align-items: center; gap: 3px;"><i data-lucide="map-pin" style="width: 13px; height: 13px;"></i> {{ p[2] }}</span>
+                    <span>•</span>
+                    <span style="color: #FAA935; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;"><i data-lucide="star" style="width: 13px; height: 13px; fill: #FAA935; color: #FAA935;"></i> {{ p[9] }} / 5.0</span>
+                    <span>•</span>
+                    <span style="display: inline-flex; align-items: center; gap: 3px;"><i data-lucide="calendar" style="width: 13px; height: 13px;"></i> {{ p[5] }} Hari</span>
+                  </p>
+                  
+                  <p style="font-size: 11px; color: #a0aec0; margin: 6px 0 0; display: flex; align-items: center; gap: 4px;">
+                    <i data-lucide="tag" style="width: 11px; height: 11px;"></i> Kategori: {{ p[3] }}
+                  </p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #e2e8f0; padding-top: 10px; margin-top: 10px;">
+                  <div>
+                    <span style="font-size: 11px; color: #718096; display: block; line-height: 1;">Harga Paket</span>
+                    <span style="font-size: 18px; font-weight: 800; color: #FAA935;">Rp {{ "{:,}".format(p[4]).replace(',','.') }}</span>
+                  </div>
+                  <a href="/pesan/{{ p[0] }}" class="btn-pesan-rec">Pesan Sekarang</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div style="background: #fff; border-radius: 16px; padding: 40px; text-align: center; border: 1px dashed #cbd5e0;">
+            <i data-lucide="alert-circle" style="width: 40px; height: 40px; color: #cbd5e0; margin: 0 auto 12px;"></i>
+            <p style="color: #718096; font-size: 14px; margin: 0;">Maaf, tidak ada paket wisata yang memenuhi kriteria budget atau rating minimum Anda.</p>
+          </div>
+        {% endif %}
+      {% else %}
+        <div style="background: #fff; border-radius: 16px; padding: 60px 40px; text-align: center; border: 1px dashed #cbd5e0; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+          <i data-lucide="sliders" style="width: 48px; height: 48px; color: #a0aec0; margin-bottom: 16px; stroke-width: 1.5;"></i>
+          <h4 style="font-size: 16px; font-weight: 700; color: #4a5568; margin-bottom: 4px;">Menunggu Penyesuaian</h4>
+          <p style="color: #718096; font-size: 13px; max-width: 320px; margin: 0;">Silakan isi preferensi budget, lokasi, dan minat wisata Anda di panel kiri untuk memproses komputasi.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateBudget(val) {
+  document.getElementById('budgetDisplay').textContent = 'Rp ' + parseInt(val).toLocaleString('id-ID');
+}
+function updateRating(val) {
+  document.getElementById('ratingVal').textContent = parseFloat(val).toFixed(1);
+}
+</script>
+{% endblock %}

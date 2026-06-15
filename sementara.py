@@ -1,0 +1,7 @@
+from werkzeug.security import generate_password_hash
+
+password = generate_password_hash("admin123")
+
+print(password)
+
+scrypt:32768:8:1$tOPdo8EskUNsVbIv$1e90a91a9a78fc371d1a134c74d6edfeb1538f309159835b280f1149ca3a0745eaee4a5abf534f5de51b922c530f3293618e29f7130dab4e6300ed6b31dd2400

@@ -1,0 +1,115 @@
+{% extends "base_publik.html" %}
+{% block title %}Pesan Paket{% endblock %}
+
+{% block extra_head %}
+<style>
+.pesan-wrap { max-width:900px; margin:40px auto; padding:0 24px 60px; }
+.pesan-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+@media(max-width:700px){ .pesan-grid{ grid-template-columns:1fr; } }
+.paket-info-card { background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); border: 1px solid #eef2f5; }
+.paket-info-card img { width:100%; height:240px; object-fit:cover; }
+.paket-info-body { padding:24px; }
+.paket-info-body h2 { font-size:22px; font-weight:800; margin:0 0 8px; color: #1a1a2e; }
+.paket-badge { display:inline-block; background:#FFF3E0; color:#FAA935; border-radius:20px; padding:4px 12px; font-size:12px; font-weight:700; margin-bottom:12px; }
+.form-card { background:#fff; border-radius:20px; padding:28px; box-shadow:0 4px 20px rgba(0,0,0,.08); border: 1px solid #eef2f5; }
+.form-card h3 { font-size:18px; font-weight:800; margin:0 0 20px; color:#1a1a2e; }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:13px; font-weight:700; color:#444; margin-bottom:6px; }
+.form-group input, .form-group textarea, .form-group select {
+  width:100%; padding:10px 14px; border:1.5px solid #e0e0e0; border-radius:10px;
+  font-size:14px; font-family:inherit; transition:.2s; box-sizing:border-box;
+}
+.form-group input:focus, .form-group textarea:focus { border-color:#FAA935; outline:none; }
+.harga-summary { background:linear-gradient(135deg,#FAA935,#e89520); color:white; border-radius:12px; padding:16px; margin:16px 0; }
+.harga-summary .label { font-size:12px; opacity:.85; }
+.harga-summary .nilai { font-size:22px; font-weight:800; }
+.btn-pesan { width:100%; padding:14px; background:#FAA935; color:white; border:none; border-radius:12px; font-size:16px; font-weight:800; cursor:pointer; transition:.2s; font-family:inherit; }
+.btn-pesan:hover { background:#e89520; transform:translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pesan-wrap">
+  <div style="margin-bottom:24px">
+    <a href="/paket" style="color:#FAA935;font-weight:700;text-decoration:none; display: inline-flex; align-items: center; gap: 4px;">
+      <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Kembali ke Paket
+    </a>
+  </div>
+  <h1 style="font-size:28px;font-weight:800;margin:0 0 24px;color:#1a1a2e">Form Pemesanan Wisata</h1>
+  
+  <div class="pesan-grid">
+    <div>
+      <div class="paket-info-card">
+        {% if paket[8] %}
+        <img src="{{ url_for('static', filename='img/paket/' + paket[8]) }}" alt="{{ paket[1] }}"
+             onerror="this.src='https://via.placeholder.com/600x240'">
+        {% else %}
+        <img src="https://via.placeholder.com/600x240" alt="{{ paket[1] }}">
+        {% endif %}
+        
+        <div class="paket-info-body">
+          <span class="paket-badge">{{ paket[3] }}</span>
+          <h2>{{ paket[1] }}</h2>
+          <p style="font-size:13px;color:#666;margin:0 0 12px; display: flex; align-items: center; gap: 8px;">
+            <span>📍 {{ paket[2] }}</span> | <span>⏱️ {{ paket[5] }} hari</span> | <span style="color: #FAA935; font-weight: 600;">⭐ {{ paket[9] }}</span>
+          </p>
+          <p style="font-size:13px;color:#555;margin:0 0 16px; line-height: 1.5;">{{ paket[7] }}</p>
+          
+          <div style="background:#FFF3E0;border-radius:10px;padding:14px; border: 1px solid #FFE0B2;">
+            <div style="font-size:12px;color:#888; margin-bottom: 2px;">Harga per orang</div>
+            <div style="font-size:24px;font-weight:800;color:#FAA935">Rp {{ "{:,}".format(paket[4]).replace(',','.') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="form-card">
+        <h3>Data Pemesan</h3>
+        <div style="background: #f0f7ff; border-left: 4px solid #3182ce; padding: 12px; margin-bottom: 20px; font-size: 12px; color: #2c5282;">
+          <strong>Penting:</strong> Gunakan Email atau Nomor WhatsApp yang aktif. Data ini akan digunakan sebagai <strong>ID untuk login</strong> ke dashboard guna memonitor status pesanan dan melakukan konfirmasi pembayaran. Jangan sampai lupa!
+        </div>
+
+        <form method="POST" action="/pesan/{{ paket[0] }}">
+          <div class="form-group">
+            <label>Nama Lengkap *</label>
+            <input type="text" name="nama" placeholder="Nama lengkap Anda" required>
+          </div>
+          <div class="form-group">
+            <label>No. Telepon / WhatsApp *</label>
+            <input type="tel" name="telepon" placeholder="08xxxxxxxxxx" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="email@contoh.com">
+          </div>
+          <div class="form-group">
+            <label>Alamat Tinggal</label>
+            <textarea name="alamat" rows="2" placeholder="Alamat lengkap saat ini"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Tanggal Keberangkatan *</label>
+            <input type="date" name="tgl_berangkat" required min="{{ now.strftime('%Y-%m-%d') if now else '' }}">
+          </div>
+          <div class="form-group">
+            <label>Jumlah Peserta *</label>
+            <input type="number" name="jumlah_orang" min="1" max="50" value="1" required id="jmlOrang" oninput="hitungTotal()">
+          </div>
+          <div class="form-group">
+            <label>Catatan Khusus (Opsional)</label>
+            <textarea name="catatan" rows="2" placeholder="Permintaan khusus seperti makanan veg, kursi depan, dll..."></textarea>
+          </div>
+
+          <div class="harga-summary">
+            <div class="label">Total Pembayaran</div>
+            <div class="nilai" id="totalHarga">Rp {{ "{:,}".format(paket[4]).replace(',','.') }}</div>
+            <div style="font-size:11px;opacity:.8;margin-top:2px" id="detailKalkulasi">1 orang × Rp {{ "{:,}".format(paket[4]).replace(',','.') }}</div>
+          </div>
+
+          <button type="submit" class="btn-pesan">Lanjut ke Pembayaran →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

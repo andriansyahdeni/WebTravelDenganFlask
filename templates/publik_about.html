@@ -1,0 +1,299 @@
+{% extends "base_publik.html" %}
+{% block title %}Tentang Kami - TravelKu{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Kustomisasi gaya halaman About Us */
+  .about-hero {
+    background: linear-gradient(rgba(26, 26, 46, 0.75), rgba(26, 26, 46, 0.85)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80') no-repeat center center;
+    background-size: cover;
+    padding: 100px 24px;
+    text-align: center;
+    color: white;
+  }
+  .story-section {
+    max-width: 1100px;
+    margin: -50px auto 60px;
+    padding: 0 24px;
+    position: relative;
+    z-index: 10;
+  }
+  .story-card-custom {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    align-items: center;
+  }
+  /* Grid 3 Kolom Berjejer untuk Prinsip Kerja Platform */
+  .values-grid-custom {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 991px) {
+    .values-grid-custom {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 767px) {
+    .values-grid-custom {
+      grid-template-columns: 1fr;
+    }
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .team-card {
+    background: #ffffff;
+    border: 1px solid #eef2f5;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  .team-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(250, 169, 53, 0.1);
+    border-color: #FAA935;
+  }
+  .avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #f4f7f9;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FAA935;
+    font-weight: bold;
+    font-size: 24px;
+    border: 2px solid #eef2f5;
+  }
+  .leader-card {
+    border: 2px solid #FAA935 !important;
+    background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #FAA935, #1a1a2e) border-box !important;
+    box-shadow: 0 8px 25px rgba(250, 169, 53, 0.15);
+  }
+  .leader-badge {
+    font-size: 11px;
+    background: #FAA935 !important;
+    color: #ffffff !important;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .lecturer-box {
+    background: linear-gradient(135deg, #1a1a2e, #16161a);
+    border-radius: 20px;
+    padding: 30px;
+    color: white;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border-left: 6px solid #FAA935;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="about-hero">
+  <div data-aos="fade-up">
+    <span style="color: #FAA935; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 14px;">Praktikum Komputasi Bergerak</span>
+    <h1 style="font-size: 42px; font-weight: 800; margin: 10px 0 6px;">Tentang TravelKu</h1>
+    <p style="font-size: 16px; opacity: 0.9; max-width: 600px; margin: 0 auto;">Project Pembandungan Aplikasi Web Pemesanan Paket Wisata.</p>
+  </div>
+</section>
+
+<!-- OUR STORY SECTION -->
+<section class="story-section">
+  <div class="story-card-custom" data-aos="zoom-in">
+    <div>
+      <!-- Gambar bertema petualangan/travel alam terbuka -->
+      <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=600&q=80" alt="Travel Petualangan" style="width: 100%; height: 300px; object-fit: cover; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" />
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <span style="color: #FAA935; font-weight: 700; font-size: 14px; text-transform: uppercase;">Latar Belakang</span>
+      <h2 style="font-size: 28px; font-weight: 800; color: #1a1a2e; margin: 6px 0 12px;">Eksplorasi Tanpa Batas</h2>
+      <p style="color: #555; line-height: 1.7; font-size: 14px; margin-bottom: 16px;">
+        <strong>TravelKu</strong> merupakan platform digital terintegrasi yang dirancang khusus untuk memudahkan para traveler dalam menemukan, merencanakan, dan memesan paket destinasi wisata impian mereka di Indonesia secara efisien.
+      </p>
+      <p style="color: #555; line-height: 1.7; font-size: 14px;">
+        Aplikasi ini dikembangkan sebagai pemenuhan luaran tugas besar mata kuliah <strong>Praktikum Komputasi Bergerak</strong> pada semester 4 oleh mahasiswa program studi <strong>Kelas 2 STr Teknologi Rekayasa Internet (TRI) B</strong>, Departemen Teknik Elektro, Politeknik Elektronika Negeri Surabaya.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- CORE VALUES (WHAT WE STAND FOR) - BERJEJER 3 -->
+<section class="values-section" style="background: #f9fbfd; padding: 60px 24px;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 40px;" data-aos="fade-up">
+      <span style="color: #FAA935; font-weight: 700; font-size: 14px; text-transform: uppercase;">Pilar Nilai</span>
+      <h2 style="font-size: 32px; font-weight: 800; color: #1a1a2e; margin-top: 4px;">Prinsip Kerja Platform</h2>
+      <div style="width: 60px; height: 4px; background: #FAA935; margin: 12px auto 0; border-radius: 2px;"></div>
+    </div>
+    
+    <div class="values-grid-custom">
+      <div class="value-card" style="background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);" data-aos="fade-up" data-aos-delay="100">
+        <div class="value-icon" style="background: rgba(250, 169, 53, 0.1); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+          <i data-lucide="users" style="width: 24px; height: 24px; color: #FAA935;"></i>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;">Fokus Pengguna</h3>
+        <p style="font-size: 13px; color: #666; line-height: 1.6;">Memprioritaskan kemudahan transaksi traveler mulai dari akses riwayat perjalanan, ulasan bintang, hingga pengiriman dokumentasi.</p>
+      </div>
+      
+      <div class="value-card" style="background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);" data-aos="fade-up" data-aos-delay="200">
+        <div class="value-icon" style="background: rgba(250, 169, 53, 0.1); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+          <i data-lucide="shield-check" style="width: 24px; height: 24px; color: #FAA935;"></i>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;">Kredibilitas & Validasi</h3>
+        <p style="font-size: 13px; color: #666; line-height: 1.6;">Semua ulasan didasarkan pada transaksi sukses dan setiap unggahan foto galeri diverifikasi ketat oleh admin guna menjamin keaslian data.</p>
+      </div>
+      
+      <div class="value-card" style="background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);" data-aos="fade-up" data-aos-delay="300">
+        <div class="value-icon" style="background: rgba(250, 169, 53, 0.1); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+          <i data-lucide="cpu" style="width: 24px; height: 24px; color: #FAA935;"></i>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;">Inovasi Berkelanjutan</h3>
+        <p style="font-size: 13px; color: #666; line-height: 1.6;">Mengembangkan dan mengintegrasikan kode pemrograman web yang responsif serta adaptif demi pengalaman menjelajah yang interaktif.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT & ADDRESS INFO -->
+<section class="contact-section" style="max-width: 1100px; margin: 60px auto; padding: 0 24px;" data-aos="fade-up">
+  <div class="contact-inner">
+    <div class="map-container">
+      <iframe src="https://maps.google.com/maps?q=Politeknik%20Elektronika%20Negeri%20Surabaya&t=&z=15&ie=UTF8&iwloc=&output=embed" allowfullscreen loading="lazy" style="border:0; width:100%; height:100%;"></iframe>
+    </div>
+    <div class="contact-info">
+      <h2 style="font-size: 24px; font-weight: 800; color: #1a1a2e; margin-bottom: 20px;">Sekretariat Kampus</h2>
+      <div class="contact-group">
+        <h4 style="font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px;">Alamat PENS</h4>
+        <p style="font-size: 13px; color: #666; line-height: 1.5;">Jl. Raya Sukolilo, Kampus PENS, Sukolilo, Kec. Sukolilo, Surabaya, Jawa Timur 60111</p>
+      </div>
+      <div class="contact-group" style="margin-top: 16px;">
+        <h4 style="font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">Hubungi Layanan</h4>
+        <div class="social-item" style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #555;">
+          <i data-lucide="phone" style="width:16px; height:16px; color:#FAA935;"></i>
+          <span>(031) 5947280</span>
+        </div>
+        <div class="social-item" style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #555;">
+          <i data-lucide="mail" style="width:16px; height:16px; color:#FAA935;"></i>
+          <span>travelku.support@pens.ac.id</span>
+        </div>
+        <div class="social-item" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555;">
+          <i data-lucide="globe" style="width:16px; height:16px; color:#FAA935;"></i>
+          <span>www.pens.ac.id</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KONDISI KHUSUS ABOUT US: FORM HUBUNGI KAMI DI ATAS TIM PENGEMBANG -->
+<section class="contact-section-custom" style="background: transparent; border: none; padding: 40px 0;">
+  <div class="contact-container" style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px;">
+    <!-- Sisi Kiri Informasi dan Sisi Kanan Form bawaan dari CSS Base tetap dipertahankan -->
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <span style="color: #FAA935; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Hubungi Kami</span>
+      <h2 style="font-size: 32px; font-weight: 800; color: #1a1a2e; margin: 4px 0 12px; line-height: 1.2;">Ada Pertanyaan Seputar Paket Wisata?</h2>
+      <p style="font-size: 15px; color: #64748b; line-height: 1.6; margin: 0 0 24px 0;">Silakan tinggalkan pesan melalui formulir di samping, atau hubungi pusat informasi kami secara langsung.</p>
+    </div>
+    
+    <div class="contact-form-card">
+      <h3>Kirim Pesan Masukan</h3>
+      <form method="POST" action="#">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div class="cf-group"><label>Nama Lengkap</label><input type="text" placeholder="Budi" class="cf-input" required></div>
+          <div class="cf-group"><label>Alamat Email</label><input type="email" placeholder="budi@email.com" class="cf-input" required></div>
+        </div>
+        <div class="cf-group" style="margin-bottom: 16px;"><label>Isi Pesan Anda</label><textarea rows="4" placeholder="Ketikkan detail pesan..." class="cf-textarea" required></textarea></div>
+        <button type="button" class="btn-submit-contact" onclick="alert('Pesan terkirim!')">Kirim Pesan Sekarang</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM & DEVELOPERS SECTION (PINDAH KE BAWAH) -->
+<section style="max-width: 1100px; margin: 0 auto 60px; padding: 0 24px;">
+  <div style="text-align: center; margin-bottom: 40px;" data-aos="fade-up">
+    <span style="color: #FAA935; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Pengembang Sistem</span>
+    <h2 style="font-size: 32px; font-weight: 800; color: #1a1a2e; margin-top: 4px;">Orang di Balik Layar</h2>
+    <div style="width: 60px; height: 4px; background: #FAA935; margin: 12px auto 0; border-radius: 2px;"></div>
+  </div>
+
+  <!-- DOSEN PENGAMPU -->
+  <div class="lecturer-box" data-aos="fade-right">
+    <div style="background: rgba(250, 169, 53, 0.15); padding: 16px; border-radius: 14px; color: #FAA935;">
+      <i data-lucide="graduation-cap" style="width: 36px; height: 36px;"></i>
+    </div>
+    <div>
+      <span style="font-size: 12px; text-transform: uppercase; color: #FAA935; font-weight: 600; letter-spacing: 1px;">Dosen Pengampu</span>
+      <h3 style="font-size: 20px; font-weight: 700; margin: 2px 0 4px;">Dr. Ir. Prima Kristalina, M.T.</h3>
+      <p style="font-size: 13px; opacity: 0.7; margin: 0;">NIP. 196505251990032001</p>
+    </div>
+  </div>
+
+  <!-- TIM MAHASISWA -->
+  <div class="team-grid" data-aos="fade-up">
+    
+    <!-- Deni Andriansyah (Team Leader) - Diurutan Pertama -->
+    <div class="team-card leader-card">
+      <div class="avatar-placeholder" style="color: #1a1a2e; background: rgba(250, 169, 53, 0.1); border-color: #FAA935;">DA</div>
+      <h4 style="font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px;">Deni Andriansyah</h4>
+      <p style="font-size: 12px; color: #888; font-weight: 600; margin-bottom: 8px;">NRP. 2424600042</p>
+      <span class="leader-badge">Team Leader</span>
+    </div>
+
+    <!-- Muhammad Fathul Haqqi -->
+    <div class="team-card">
+      <div class="avatar-placeholder">MF</div>
+      <h4 style="font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px;">Muhammad Fathul Haqqi</h4>
+      <p style="font-size: 12px; color: #888; font-weight: 600; margin-bottom: 8px;">NRP. 2424600037</p>
+      <span style="font-size: 11px; background: #f0f4f8; color: #4a5568; padding: 3px 10px; border-radius: 20px; font-weight: 500;">Developer Team</span>
+    </div>
+
+    <!-- Kusuma Adi Rabbani -->
+    <div class="team-card">
+      <div class="avatar-placeholder">KR</div>
+      <h4 style="font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px;">Kusuma Adi Rabbani</h4>
+      <p style="font-size: 12px; color: #888; font-weight: 600; margin-bottom: 8px;">NRP. 2424600057</p>
+      <span style="font-size: 11px; background: #f0f4f8; color: #4a5568; padding: 3px 10px; border-radius: 20px; font-weight: 500;">Developer Team</span>
+    </div>
+
+    <!-- Naufal Ridho Athallah -->
+    <div class="team-card">
+      <div class="avatar-placeholder">NR</div>
+      <h4 style="font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px;">Naufal Ridho Athallah</h4>
+      <p style="font-size: 12px; color: #888; font-weight: 600; margin-bottom: 8px;">NRP. 2424600058</p>
+      <span style="font-size: 11px; background: #f0f4f8; color: #4a5568; padding: 3px 10px; border-radius: 20px; font-weight: 500;">Developer Team</span>
+    </div>
+
+    <!-- Benedic Jevon -->
+    <div class="team-card">
+      <div class="avatar-placeholder">BJ</div>
+      <h4 style="font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px;">Benedic Jevon</h4>
+      <p style="font-size: 12px; color: #888; font-weight: 600; margin-bottom: 8px;">NRP. 2424600053</p>
+      <span style="font-size: 11px; background: #f0f4f8; color: #4a5568; padding: 3px 10px; border-radius: 20px; font-weight: 500;">Developer Team</span>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

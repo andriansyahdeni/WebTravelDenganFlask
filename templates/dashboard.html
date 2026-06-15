@@ -1,0 +1,110 @@
+{% extends "base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block main_content %}
+<h2 class="text-xl font-bold text-gray-800 mb-5">Dashboard</h2>
+
+<!-- STAT CARDS -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-50">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs text-gray-400 font-medium">Total Pesanan</span>
+      <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
+        <i data-lucide="clipboard-list" class="text-blue-500" style="width:16px;height:16px"></i>
+      </div>
+    </div>
+    <div class="text-2xl font-bold text-gray-800">{{ total_pesanan }}</div>
+  </div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-50">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs text-gray-400 font-medium">Pelanggan</span>
+      <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
+        <i data-lucide="users" class="text-green-500" style="width:16px;height:16px"></i>
+      </div>
+    </div>
+    <div class="text-2xl font-bold text-gray-800">{{ total_pelanggan }}</div>
+  </div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-50">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs text-gray-400 font-medium">Paket Wisata</span>
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#FFF3E0">
+        <i data-lucide="map-pin" style="width:16px;height:16px;color:#FAA935"></i>
+      </div>
+    </div>
+    <div class="text-2xl font-bold text-gray-800">{{ total_paket }}</div>
+  </div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-50">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs text-gray-400 font-medium">Pendapatan</span>
+      <div class="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
+        <i data-lucide="wallet" class="text-yellow-500" style="width:16px;height:16px"></i>
+      </div>
+    </div>
+    <div class="text-lg font-bold text-gray-800">Rp {{ "{:,}".format(total_pendapatan).replace(',','.') }}</div>
+  </div>
+</div>
+
+<!-- CHART + TABEL -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-50 p-5">
+    <h3 class="text-sm font-semibold text-gray-700 mb-4">Pendapatan 6 Bulan Terakhir</h3>
+    <canvas id="chartPendapatan" height="100"></canvas>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-50 overflow-hidden">
+    <div class="p-4 border-b border-gray-100">
+      <h3 class="text-sm font-semibold text-gray-700">Pesanan Terbaru</h3>
+    </div>
+    <div class="divide-y divide-gray-50">
+      {% for p in pesanan_terbaru %}
+      <div class="px-4 py-3">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-sm font-medium text-gray-800">{{ p[1] }}</div>
+            <div class="text-xs text-gray-400">{{ p[2] }}</div>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium
+            {% if p[5]=='paid' %}bg-green-100 text-green-600
+            {% elif p[5]=='pending' %}bg-yellow-100 text-yellow-600
+            {% else %}bg-gray-100 text-gray-500{% endif %}">
+            {{ p[5] }}
+          </span>
+        </div>
+        <div class="text-xs text-accent font-bold mt-1">Rp {{ "{:,}".format(p[4]).replace(',','.') }}</div>
+      </div>
+      {% else %}
+      <div class="px-4 py-8 text-center text-sm text-gray-400">Belum ada pesanan</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartData = {{ chart_data | tojson }};
+const labels = chartData.map(d => d[0]).reverse();
+const values = chartData.map(d => d[1]).reverse();
+new Chart(document.getElementById('chartPendapatan'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Pendapatan (Rp)',
+      data: values,
+      backgroundColor: '#FAA93580',
+      borderColor: '#FAA935',
+      borderWidth: 2,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + (v/1000) + 'rb' } }
+    }
+  }
+});
+lucide.createIcons();
+</script>
+{% endblock %}

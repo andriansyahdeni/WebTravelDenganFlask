@@ -1,0 +1,100 @@
+{% extends "base_admin.html" %}
+{% block title %}Manajemen Pesanan{% endblock %}
+
+{% block main_content %}
+<h2 class="text-xl font-bold text-gray-800 mb-5">Manajemen Pesanan</h2>
+
+<div class="mb-5 flex gap-2">
+  <a href="/admin/pesanan?filter=semua" class="px-4 py-2 text-xs font-bold rounded {% if filter=='semua' or not filter %}bg-blue-600 text-white{% else %}bg-gray-100 text-gray-600{% endif %}">Semua</a>
+  <a href="/admin/pesanan?filter=terdekat" class="px-4 py-2 text-xs font-bold rounded {% if filter=='terdekat' %}bg-orange-500 text-white{% else %}bg-gray-100 text-gray-600{% endif %}">Keberangkatan Terdekat</a>
+  <a href="/admin/pesanan?filter=selesai" class="px-4 py-2 text-xs font-bold rounded {% if filter=='selesai' %}bg-green-600 text-white{% else %}bg-gray-100 text-gray-600{% endif %}">Selesai</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-50 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-400 text-xs bg-gray-50">
+          <th class="px-4 py-3">#</th>
+          <th class="px-4 py-3">Pelanggan</th>
+          <th class="px-4 py-3">Paket</th>
+          <th class="px-4 py-3">Berangkat</th>
+          <th class="px-4 py-3 text-center">Sisa Waktu</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for p in pesanan_list %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-gray-400 text-xs">#{{ p[0] }}</td>
+          <td class="px-4 py-3">
+            <div class="font-medium text-gray-800">{{ p[1] }}</div>
+          </td>
+          <td class="px-4 py-3 text-gray-700">{{ p[3] }}</td>
+          <td class="px-4 py-3 text-gray-600 text-xs">{{ p[5] }}</td>
+          <td class="px-4 py-3 text-xs font-bold text-gray-600 text-center" 
+              data-tgl="{{ p[5] }}" 
+              data-status="{{ p[8] }}">
+              Memuat...
+          </td>
+          <td class="px-4 py-3">
+            {% if p[5] < now.date() %}
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-200 text-gray-600">SELESAI</span>
+            {% else %}
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                  {% if p[8]=='paid' %}bg-green-100 text-green-600
+                  {% elif p[8]=='pending' %}bg-yellow-100 text-yellow-600
+                  {% else %}bg-red-100 text-red-500{% endif %}">
+                  {{ p[8]|upper }}
+                </span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3">
+            <form method="POST" action="/admin/pesanan/update/{{ p[0] }}">
+              <select name="status" onchange="this.form.submit()" class="border border-gray-200 rounded text-xs px-1 py-0.5">
+                <option value="pending" {% if p[8]=='pending' %}selected{% endif %}>Pending</option>
+                <option value="paid" {% if p[8]=='paid' %}selected{% endif %}>Paid</option>
+                <option value="cancelled" {% if p[8]=='cancelled' %}selected{% endif %}>Cancelled</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function updateCountdown() {
+    const cells = document.querySelectorAll('td[data-tgl]');
+    cells.forEach(cell => {
+      const tglBerangkat = new Date(cell.getAttribute('data-tgl'));
+      const status = cell.getAttribute('data-status');
+      
+      if (status === 'cancelled') {
+        cell.innerText = "-";
+        return;
+      }
+
+      const now = new Date();
+      const diff = tglBerangkat - now;
+
+      if (diff <= 0) {
+        cell.innerText = "Berangkat!";
+        cell.style.color = "green";
+      } else {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        cell.innerText = days + " hari lagi";
+      }
+    });
+  }
+  
+  setInterval(updateCountdown, 60000);
+  updateCountdown();
+  lucide.createIcons();
+</script>
+{% endblock %}

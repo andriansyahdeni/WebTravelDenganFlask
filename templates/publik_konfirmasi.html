@@ -1,0 +1,106 @@
+{% extends "base_publik.html" %}
+{% block title %}Konfirmasi Pembayaran{% endblock %}
+
+{% block extra_head %}
+<style>
+.konfirmasi-wrap { max-width:600px; margin:40px auto; padding:0 24px 80px; }
+.konfirmasi-card { background:#fff; border-radius:20px; padding:32px; box-shadow:0 4px 24px rgba(0,0,0,.08); border: 1px solid #eef2f5; }
+.konfirmasi-card h2 { font-size:22px; font-weight:800; margin:0 0 24px; color:#1a1a2e; display: flex; align-items: center; gap: 8px; }
+.detail-row { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #f4f7f9; font-size:14px; align-items: center; }
+.detail-row:last-child { border:none; }
+.detail-row .key { color:#718096; }
+.detail-row .val { font-weight:700; color:#1a1a2e; }
+.total-box { background:linear-gradient(135deg,#FAA935,#e89520); color:white; border-radius:14px; padding:20px; margin:24px 0; text-align:center; box-shadow: 0 4px 15px rgba(250,169,53,.2); }
+.total-box .label { font-size:13px; opacity:.85; margin-bottom: 2px; }
+.total-box .amount { font-size:30px; font-weight:800; }
+.payment-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0; }
+.pay-method { border:1.5px solid #e2e8f0; border-radius:10px; padding:14px 8px; text-align:center; cursor:pointer; transition:.2s; font-size:12px; font-weight:700; color:#4a5568; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.pay-method:hover, .pay-method.selected { border-color:#FAA935; background:#FFF3E0; color:#FAA935; }
+.pay-method .icon-wrap { color: #718096; transition: color .2s; }
+.pay-method:hover .icon-wrap, .pay-method.selected .icon-wrap { color: #FAA935; }
+.btn-bayar { width:100%; padding:16px; background:#FAA935; color:white; border:none; border-radius:14px; font-size:17px; font-weight:800; cursor:pointer; transition:.2s; font-family:inherit; margin-top:16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-bayar:hover { background:#e89520; transform:translateY(-2px); box-shadow:0 6px 20px rgba(250,169,53,.35); }
+.status-badge { display:inline-block; padding:4px 14px; border-radius:20px; font-size:12px; font-weight:700; }
+.status-pending { background:#FFF3E0; color:#FAA935; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="konfirmasi-wrap">
+  <div style="margin-bottom:20px">
+    <a href="/paket" style="color:#FAA935;font-weight:700;text-decoration:none; display: inline-flex; align-items: center; gap: 4px;">
+      <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Kembali ke Paket
+    </a>
+  </div>
+  <h1 style="font-size:28px;font-weight:800;margin:0 0 24px;color:#1a1a2e">Konfirmasi Pembayaran</h1>
+
+  <div class="konfirmasi-card">
+    <h2><i data-lucide="clipboard-list" style="color: #FAA935; width: 24px; height: 24px;"></i> Detail Pesanan</h2>
+    
+    <div class="detail-row"><span class="key">ID Pesanan</span><span class="val">#{{ pesanan[0] }}</span></div>
+    <div class="detail-row"><span class="key">Nama Pemesan</span><span class="val">{{ pesanan[10] }}</span></div>
+    <div class="detail-row"><span class="key">No. Telepon</span><span class="val">{{ pesanan[12] }}</span></div>
+    <div class="detail-row"><span class="key">Paket Wisata</span><span class="val">{{ pesanan[13] }}</span></div>
+    <div class="detail-row"><span class="key">Tujuan Destinasi</span><span class="val">{{ pesanan[16] }}</span></div>
+    <div class="detail-row"><span class="key">Tanggal Keberangkatan</span><span class="val">{{ pesanan[3] }}</span></div>
+    <div class="detail-row"><span class="key">Jumlah Peserta</span><span class="val">{{ pesanan[5] }} orang</span></div>
+    <div class="detail-row"><span class="key">Status Verifikasi</span>
+      <span class="val"><span class="status-badge status-pending">{{ pesanan[7]|upper }}</span></span>
+    </div>
+
+    <div class="total-box">
+      <div class="label">Total Pembayaran</div>
+      <div class="amount">Rp {{ "{:,}".format(pesanan[6]).replace(',','.') }}</div>
+    </div>
+
+    <h3 style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:12px">Pilih Metode Pembayaran</h3>
+    <div class="payment-methods">
+      <div class="pay-method selected" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="landmark" style="width: 22px; height: 22px;"></i></div>Transfer Bank
+      </div>
+      <div class="pay-method" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="qr-code" style="width: 22px; height: 22px;"></i></div>QRIS
+      </div>
+      <div class="pay-method" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="credit-card" style="width: 22px; height: 22px;"></i></div>Kartu Kredit
+      </div>
+      <div class="pay-method" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="wallet" style="width: 22px; height: 22px;"></i></div>GoPay
+      </div>
+      <div class="pay-method" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="smartphone" style="width: 22px; height: 22px;"></i></div>OVO
+      </div>
+      <div class="pay-method" onclick="selectMethod(this)">
+        <div class="icon-wrap"><i data-lucide="banknote" style="width: 22px; height: 22px;"></i></div>Tunai
+      </div>
+    </div>
+
+    <form method="POST" action="/konfirmasi/{{ pesanan[0] }}" onsubmit="return confirmPay()">
+      <button type="submit" class="btn-bayar">
+        <i data-lucide="shield-check" style="width: 20px; height: 20px;"></i> Bayar Sekarang
+      </button>
+    </form>
+    
+    <p style="font-size:11px;color:#a0aec0;text-align:center;margin-top:12px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+      <i data-lucide="lock" style="width: 12px; height: 12px; color: #a0aec0;"></i> Transaksi aman & terenkripsi · Simulasi Pembayaran
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectMethod(el) {
+  document.querySelectorAll('.pay-method').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function confirmPay() {
+  const btn = document.querySelector('.btn-bayar');
+  btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin" style="width: 20px; height: 20px;"></i> Memproses Pembayaran...';
+  // Menjalankan ulang deteksi ikon baru dari Lucide script bawaan base template
+  if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+  btn.disabled = true;
+  return true;
+}
+</script>
+{% endblock %}

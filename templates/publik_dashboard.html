@@ -1,0 +1,98 @@
+{% extends "base_publik.html" %}
+{% block title %}Panel Review Pelanggan{% endblock %}
+
+{% block extra_head %}
+<style>
+  .dashboard-wrap { max-width: 1000px; margin: 40px auto; padding: 0 24px 60px; }
+  .panel-box { background: #fff; border-radius: 20px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 24px; }
+  .history-card { background: #f8f9fa; border: 1px solid #eef0f2; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .form-review-box { background: #ffffff; padding: 14px; border-radius: 10px; border: 1px solid #e0e4e8; margin-top: 12px; }
+  .input-textarea { width: 100%; padding: 10px; font-size: 13px; border: 1px solid #ccc; border-radius: 8px; outline: none; resize: vertical; margin-bottom: 10px; }
+  .btn-action { background: #1a1a2e; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-action:hover { background: #FAA935; }
+  .order-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+  .order-table th { text-align: left; color: #718096; padding: 12px; border-bottom: 2px solid #f8f9fa; }
+  .order-table td { padding: 12px; border-bottom: 1px solid #f8f9fa; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrap">
+  <!-- Header Panel -->
+  <div style="display: flex; justify-content: space-between; align-items: center; background: #1a1a2e; color: white; padding: 25px 30px; border-radius: 18px;">
+    <div>
+      <span style="font-size: 11px; text-transform: uppercase; color: #FAA935;">Ruang Kerja Traveler</span>
+      <h1 style="font-size: 24px; font-weight: 800; margin: 2px 0 0;">Halo, {{ session.get('id_nama') }}!</h1>
+    </div>
+    <a href="/publik/logout" style="background: #ef4444; color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700;">Keluar Panel</a>
+  </div>
+
+  <!-- SECTION MONITORING -->
+  <div class="panel-box">
+    <h3 style="margin-top: 0;">Status Pesanan Saya</h3>
+    <table class="order-table">
+      <thead><tr><th>Paket</th><th>Tgl</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for p in pesanan_saya %}
+        <tr>
+          <td><strong>{{ p[1] }}</strong></td>
+          <td>{{ p[2] }}</td>
+          <td>{{ '✓ PAID' if p[4] == 'paid' else '⏳ PENDING' }}</td>
+          <td><a href="https://wa.me/6285604667864" style="color:#25D366; font-weight:700; font-size:12px;">Tanya Admin</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+<!-- SECTION RIWAYAT & REVIEW -->
+  <div class="panel-box">
+    <h3>Riwayat Perjalanan & Review</h3>
+    
+    {% set ns = namespace(found=false) %}
+    
+    {% for rp in pesanan_saya %}
+      {% if rp[4] == 'paid' and rp[2] < current_date %}
+        {% set ns.found = true %}
+        <div class="history-card">
+          <h4>{{ rp[1] }}</h4>
+          <form action="/paket/review/{{ rp[0] }}" method="POST" class="form-review-box">
+            <textarea name="komentar" required class="input-textarea" placeholder="Tulis ulasan..."></textarea>
+            <button type="submit" class="btn-action">Kirim Review</button>
+          </form>
+        </div>
+      {% endif %}
+    {% endfor %}
+    
+    {% if not ns.found %}
+      <p style="font-size:13px; color:#888;">Belum ada perjalanan yang selesai untuk diulas.</p>
+    {% endif %}
+  </div>
+
+  <!-- SECTION GALERI -->
+  <div class="panel-box">
+    <h3>Kontribusi Foto Dokumentasi</h3>
+    
+    {% set ns_galeri = namespace(found=false) %}
+    
+    {% for rp in pesanan_saya %}
+      {# Logika: Hanya muncul jika PAID dan tanggal sudah lewat #}
+      {% if rp[4] == 'paid' and rp[2] < current_date %}
+        {% set ns_galeri.found = true %}
+      {% endif %}
+    {% endfor %}
+
+    {% if ns_galeri.found %}
+      <p style="font-size: 13px; color: #666; margin-bottom: 12px;">Unggah foto momen terbaik perjalanan Anda. Foto akan diverifikasi sebelum tampil di galeri publik.</p>
+      <form action="/galeri/unggah-publik" method="POST" enctype="multipart/form-data" style="display:flex; gap:10px; align-items:center;">
+        <input type="file" name="gambar" required style="font-size:12px;">
+        <button type="submit" class="btn-action">Upload Foto</button>
+      </form>
+    {% else %}
+      <p style="font-size:13px; color:#888;">
+        Fitur upload foto baru terbuka setelah perjalanan Anda selesai (status <strong>PAID</strong> dan tanggal keberangkatan sudah terlewati).
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

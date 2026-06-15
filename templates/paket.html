@@ -1,0 +1,612 @@
+{% extends "base_admin.html" %}
+{% block title %}Manajemen Paket{% endblock %}
+
+{% block main_content %}
+<div class="flex items-center justify-between mb-5">
+  <h2 class="text-xl font-bold text-gray-800">Manajemen Paket Wisata</h2>
+  <button onclick="openModal('modalTambahPaket')" class="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+    <i data-lucide="plus" style="width:16px;height:16px"></i> Tambah Paket
+  </button>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-50 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-400 text-xs bg-gray-50">
+          <th class="px-4 py-3">Paket</th>
+          <th class="px-4 py-3">Kota</th>
+          <th class="px-4 py-3">Kategori</th>
+          <th class="px-4 py-3">Harga</th>
+          <th class="px-4 py-3">Rating Berjalan</th>
+          <th class="px-4 py-3">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for p in paket_list %}
+        {#
+          p[0]=id_paket   p[1]=nama_paket  p[2]=kota_tujuan  p[3]=kategori
+          p[4]=harga      p[5]=durasi_hari p[6]=minat        p[7]=deskripsi
+          p[8]=gambar     p[9]=rating      p[10]=created_at
+          p[11]=fasilitas p[12]=itinerary
+        #}
+        <tr>
+          <td class="px-4 py-3 font-medium">{{ p[1] }}</td>
+          <td class="px-4 py-3">{{ p[2] }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">{{ p[3] }}</span></td>
+          <td class="px-4 py-3">Rp {{ "{:,}".format(p[4]).replace(',','.') }}</td>
+          <td class="px-4 py-3 font-bold text-orange-600">
+            <div class="flex items-center gap-1">
+              <i data-lucide="star" style="width:14px;height:14px;fill:#FAA935;color:#FAA935"></i> {{ p[9] }}
+            </div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="flex items-center gap-3">
+              <button
+                class="btn-edit text-blue-500 text-xs font-semibold hover:text-blue-700 transition-colors"
+                data-id="{{ p[0] }}"
+                data-nama="{{ p[1] }}"
+                data-kota="{{ p[2] }}"
+                data-kategori="{{ p[3] }}"
+                data-harga="{{ p[4] }}"
+                data-durasi="{{ p[5] }}"
+                data-minat="{{ p[6] or '' }}"
+                data-deskripsi="{{ p[7] or '' | e }}"
+                data-fasilitas="{{ p[11] or '' | e }}"
+                data-itinerary="{{ p[12] or '' | e }}"
+              >Edit</button>
+              <a href="/admin/paket/hapus/{{ p[0] }}" onclick="return confirm('Hapus paket?')" class="text-red-500 text-xs font-semibold hover:text-red-700 transition-colors">Hapus</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- MODAL TAMBAH PAKET -->
+<div id="modalTambahPaket" class="fixed inset-0 bg-black bg-opacity-40 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-2xl w-full max-w-4xl my-8 overflow-hidden shadow-xl">
+
+    <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+      <h3 class="text-base font-bold text-gray-800">Tambah Paket Wisata</h3>
+      <button onclick="closeModal('modalTambahPaket')" class="w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors text-sm">✕</button>
+    </div>
+
+    <form method="POST" action="/admin/paket/tambah" enctype="multipart/form-data">
+      <div class="grid grid-cols-2 divide-x divide-gray-100" style="min-height:520px">
+
+        <div class="p-5 space-y-3 overflow-y-auto" style="max-height:580px">
+          <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Info Paket</p>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Paket</label>
+            <input type="text" name="nama_paket" required placeholder="cth. Bali 3D2N Premium" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 transition-colors">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Kota Tujuan</label>
+              <select name="kota_tujuan" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                <option value="Bali">Bali</option>
+                <option value="Bandung">Bandung</option>
+                <option value="Batu">Batu</option>
+                <option value="Jogja">Jogja</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori Wisata</label>
+              <select name="kategori" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
+                <option value="Alam & Petualangan">Alam &amp; Petualangan</option>
+                <option value="Keluarga & Hiburan">Keluarga &amp; Hiburan</option>
+                <option value="Kuliner & Belanja">Kuliner &amp; Belanja</option>
+                <option value="Relaksasi & Healing">Relaksasi &amp; Healing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Harga (Rp)</label>
+              <input type="number" name="harga" required placeholder="0" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Durasi (Hari)</label>
+              <input type="number" name="durasi_hari" id="tambah_durasi" required placeholder="1" min="1"
+                     class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">
+              Minat Wisata <span class="text-orange-400 font-normal">(maks. 3)</span>
+            </label>
+            <div class="grid grid-cols-3 gap-1.5 bg-gray-50 p-3 rounded-xl border border-gray-100 max-h-32 overflow-y-auto">
+              {% for i, m in enumerate(minat_list) %}
+              <label class="flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" name="minat" value="{{ m }}" class="minat-cb-tambah rounded text-orange-500 focus:ring-orange-400" onchange="limitCheckbox('minat-cb-tambah')">
+                {{ label_minat[i] }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi</label>
+            <textarea name="deskripsi" rows="3" placeholder="Ceritakan singkat tentang paket ini…" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Gambar Paket</label>
+            <input type="file" name="gambar" accept="image/*" required class="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100">
+          </div>
+        </div>
+
+        <div class="flex flex-col divide-y divide-gray-100" style="max-height:580px">
+
+          <div class="p-5 flex flex-col" style="flex:0 0 auto">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Fasilitas</p>
+              <span class="text-[10px] text-gray-400">preset + custom</span>
+            </div>
+            <div id="fasilitas-list-tambah" class="space-y-1.5 mb-2 max-h-40 overflow-y-auto pr-0.5">
+              {% for f in ['Hotel', 'Makan', 'Transport', 'Guide', 'Asuransi', 'Tiket Wisata'] %}
+              <div class="fas-row flex gap-2 items-center">
+                <div class="w-5 h-5 flex items-center justify-center rounded bg-orange-50 shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <input type="text" name="fasilitas[]" value="{{ f }}" class="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-orange-400">
+                <button type="button" onclick="hapusFasilitas(this)" class="text-gray-300 hover:text-red-400 shrink-0 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" onclick="tambahFasilitas('fasilitas-list-tambah')" class="flex items-center gap-1.5 text-[11px] text-orange-500 font-bold hover:text-orange-600 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Fasilitas
+            </button>
+          </div>
+
+          <div class="p-5 flex flex-col flex-1 overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Itinerary</p>
+              <span class="text-[10px] text-gray-400">jam + hari → kegiatan</span>
+            </div>
+            <!-- Header kolom -->
+            <div class="flex gap-1.5 items-center mb-1 px-0.5">
+              <span class="w-4 shrink-0"></span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[68px] shrink-0">MULAI</span>
+              <span class="text-[9px] text-gray-400 shrink-0 w-2.5 text-center">–</span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[68px] shrink-0">SELESAI</span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[64px] shrink-0">HARI KE-</span>
+              <span class="text-[9px] text-gray-400 font-semibold flex-1">KEGIATAN</span>
+            </div>
+            <div id="itinerary-list-tambah" class="space-y-1.5 overflow-y-auto flex-1 pr-0.5">
+              <!-- Baris pertama di-render oleh JS setelah DOM ready -->
+            </div>
+            <button type="button" onclick="tambahItin('itinerary-list-tambah')" class="mt-2 flex items-center gap-1.5 text-[11px] text-orange-500 font-bold hover:text-orange-600 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Baris
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">
+        <button type="button" onclick="closeModal('modalTambahPaket')" class="px-5 py-2 rounded-xl text-sm font-semibold text-gray-500 bg-white border border-gray-200 hover:bg-gray-100 transition-colors">Batal</button>
+        <button type="submit" class="px-6 py-2 rounded-xl text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-colors">Simpan Paket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- MODAL EDIT PAKET -->
+<div id="modalEditPaket" class="fixed inset-0 bg-black bg-opacity-40 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-2xl w-full max-w-4xl my-8 overflow-hidden shadow-xl">
+
+    <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+      <h3 class="text-base font-bold text-gray-800">Edit Paket Wisata</h3>
+      <button onclick="closeModal('modalEditPaket')" class="w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors text-sm">✕</button>
+    </div>
+
+    <form id="formEditPaket" method="POST" enctype="multipart/form-data">
+      <input type="hidden" id="edit_id" name="id">
+      <div class="grid grid-cols-2 divide-x divide-gray-100" style="min-height:520px">
+
+        <div class="p-5 space-y-3 overflow-y-auto" style="max-height:580px">
+          <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Info Paket</p>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Paket</label>
+            <input type="text" id="edit_nama" name="nama_paket" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 transition-colors">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Kota Tujuan</label>
+              <select id="edit_kota" name="kota_tujuan" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                <option value="Bali">Bali</option>
+                <option value="Bandung">Bandung</option>
+                <option value="Batu">Batu</option>
+                <option value="Jogja">Jogja</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori Wisata</label>
+              <select id="edit_kategori" name="kategori" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
+                <option value="Alam & Petualangan">Alam &amp; Petualangan</option>
+                <option value="Keluarga & Hiburan">Keluarga &amp; Hiburan</option>
+                <option value="Kuliner & Belanja">Kuliner &amp; Belanja</option>
+                <option value="Relaksasi & Healing">Relaksasi &amp; Healing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Harga (Rp)</label>
+              <input type="number" id="edit_harga" name="harga" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Durasi (Hari)</label>
+              <input type="number" id="edit_durasi" name="durasi_hari" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">
+              Minat Wisata <span class="text-orange-400 font-normal">(maks. 3)</span>
+            </label>
+            <div class="grid grid-cols-3 gap-1.5 bg-gray-50 p-3 rounded-xl border border-gray-100 max-h-32 overflow-y-auto">
+              {% for i, m in enumerate(minat_list) %}
+              <label class="flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" name="minat" value="{{ m }}" class="minat-cb-edit rounded text-orange-500 focus:ring-orange-400" id="cb_edit_{{ m }}" onchange="limitCheckbox('minat-cb-edit')">
+                {{ label_minat[i] }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi</label>
+            <textarea id="edit_deskripsi" name="deskripsi" rows="3" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Ganti Gambar <span class="text-gray-400 font-normal">(opsional)</span></label>
+            <input type="file" name="gambar" accept="image/*" class="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100">
+          </div>
+        </div>
+
+        <div class="flex flex-col divide-y divide-gray-100" style="max-height:580px">
+
+          <div class="p-5 flex flex-col" style="flex:0 0 auto">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Fasilitas</p>
+              <span class="text-[10px] text-gray-400">preset + custom</span>
+            </div>
+            <div id="fasilitas-list-edit" class="space-y-1.5 mb-2 max-h-40 overflow-y-auto pr-0.5"></div>
+            <button type="button" onclick="tambahFasilitas('fasilitas-list-edit')" class="flex items-center gap-1.5 text-[11px] text-orange-500 font-bold hover:text-orange-600 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Fasilitas
+            </button>
+          </div>
+
+          <div class="p-5 flex flex-col flex-1 overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Itinerary</p>
+              <span class="text-[10px] text-gray-400">jam + hari → kegiatan</span>
+            </div>
+            <!-- Header kolom -->
+            <div class="flex gap-1.5 items-center mb-1 px-0.5">
+              <span class="w-4 shrink-0"></span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[68px] shrink-0">MULAI</span>
+              <span class="text-[9px] text-gray-400 shrink-0 w-2.5 text-center">–</span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[68px] shrink-0">SELESAI</span>
+              <span class="text-[9px] text-gray-400 font-semibold w-[64px] shrink-0">HARI KE-</span>
+              <span class="text-[9px] text-gray-400 font-semibold flex-1">KEGIATAN</span>
+            </div>
+            <div id="itinerary-list-edit" class="space-y-1.5 overflow-y-auto flex-1 pr-0.5"></div>
+            <button type="button" onclick="tambahItin('itinerary-list-edit')" class="mt-2 flex items-center gap-1.5 text-[11px] text-orange-500 font-bold hover:text-orange-600 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Baris
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">
+        <button type="button" onclick="closeModal('modalEditPaket')" class="px-5 py-2 rounded-xl text-sm font-semibold text-gray-500 bg-white border border-gray-200 hover:bg-gray-100 transition-colors">Batal</button>
+        <button type="submit" class="px-6 py-2 rounded-xl text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-colors">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function limitCheckbox(className) {
+  var cbs = document.querySelectorAll('.' + className);
+  var n = 0;
+  cbs.forEach(function(cb){ if(cb.checked) n++; });
+  if(n > 3){
+    alert("Maksimal memilih 3 minat agar penyesuaian target rekomendasi tetap akurat!");
+    event.target.checked = false;
+  }
+}
+
+var ICON_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+var ICON_X     = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+/* ── FASILITAS ── */
+function buatBarisF(nilai) {
+  var div = document.createElement('div');
+  div.className = 'fas-row flex gap-2 items-center';
+  div.innerHTML =
+    '<div class="w-5 h-5 flex items-center justify-center rounded bg-orange-50 shrink-0">' + ICON_CHECK + '</div>' +
+    '<input type="text" name="fasilitas[]" placeholder="Nama fasilitas" class="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-orange-400">' +
+    '<button type="button" onclick="hapusFasilitas(this)" class="text-gray-300 hover:text-red-400 shrink-0 transition-colors">' + ICON_X + '</button>';
+  div.querySelector('input').value = nilai;
+  return div;
+}
+
+function tambahFasilitas(containerId) {
+  var c = document.getElementById(containerId);
+  var baris = buatBarisF('');
+  c.appendChild(baris);
+  baris.querySelector('input').focus();
+}
+
+function hapusFasilitas(btn) { btn.closest('.fas-row').remove(); }
+
+/* ── ITINERARY ── */
+
+/**
+ * Ambil durasi dari input yang sesuai modal.
+ * mode: 'tambah' | 'edit'
+ */
+function getDurasi(mode) {
+  var el = mode === 'edit'
+    ? document.getElementById('edit_durasi')
+    : document.getElementById('tambah_durasi');
+  return Math.max(1, parseInt(el ? el.value : 1) || 1);
+}
+
+/** Bangun <option> untuk dropdown hari 1..durasi */
+function buatOpsiHari(durasi, selected) {
+  var html = '';
+  for (var i = 1; i <= durasi; i++) {
+    html += '<option value="' + i + '"' + (i === selected ? ' selected' : '') + '>Hari ' + i + '</option>';
+  }
+  return html;
+}
+
+/**
+ * Buat satu baris itinerary:
+ *   [nomor] [jam mulai] – [jam selesai] [select hari] [input kegiatan] [hapus]
+ * Disimpan ke DB sebagai satu field jam[]: "HH:MM-HH:MM"
+ */
+function buatBarisItin(jam, hari, keg, durasi) {
+  durasi = Math.max(1, parseInt(durasi) || 1);
+  hari   = Math.min(Math.max(1, parseInt(hari) || 1), durasi);
+
+  /* Pisah jam mulai & selesai dari format "HH:MM-HH:MM"
+     '-' pemisah ada di index 5 (setelah "HH:MM"), bukan indexOf biasa
+     supaya tidak salah split */
+  var jamMulai = '', jamSelesai = '';
+  if (jam) {
+    var dashIdx = jam.length > 5 ? jam.indexOf('-', 5) : -1;
+    if (dashIdx >= 0) {
+      jamMulai   = jam.substring(0, dashIdx).trim();
+      jamSelesai = jam.substring(dashIdx + 1).trim();
+    } else {
+      jamMulai = jam.trim();
+    }
+  }
+
+  var div = document.createElement('div');
+  div.className = 'itin-row flex gap-1.5 items-center';
+  div.innerHTML =
+    '<span class="itin-num text-[10px] text-gray-400 font-semibold w-4 text-center shrink-0">1</span>' +
+    '<input type="time" name="jam_mulai[]"' +
+      ' class="w-[68px] shrink-0 border border-gray-200 rounded-lg px-1 py-1.5 text-xs focus:outline-none focus:border-orange-400">' +
+    '<span class="text-[10px] text-gray-400 shrink-0">–</span>' +
+    '<input type="time" name="jam_selesai[]"' +
+      ' class="w-[68px] shrink-0 border border-gray-200 rounded-lg px-1 py-1.5 text-xs focus:outline-none focus:border-orange-400">' +
+    '<select name="hari[]"' +
+      ' class="w-[64px] shrink-0 border border-gray-200 rounded-lg px-1 py-1.5 text-xs focus:outline-none focus:border-orange-400">' +
+      buatOpsiHari(durasi, hari) +
+    '</select>' +
+    '<input type="text" name="kegiatan[]" placeholder="Kegiatan"' +
+      ' class="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-orange-400">' +
+    '<button type="button" onclick="hapusItin(this)" class="text-gray-300 hover:text-red-400 shrink-0 transition-colors">' + ICON_X + '</button>';
+
+  div.querySelector('input[name="jam_mulai[]"]').value   = jamMulai;
+  div.querySelector('input[name="jam_selesai[]"]').value = jamSelesai;
+  div.querySelector('input[name="kegiatan[]"]').value    = keg || '';
+  return div;
+}
+
+function updateNomorItin(container) {
+  if (!container) return;
+  container.querySelectorAll('.itin-row').forEach(function(r, i) {
+    var num = r.querySelector('.itin-num');
+    if (num) num.textContent = i + 1;
+  });
+}
+
+/**
+ * Setelah durasi berubah, update semua option di dropdown hari
+ * dalam container tertentu tanpa mereset nilai yang sudah dipilih.
+ */
+function syncDropdownHari(containerId, durasi) {
+  var c = document.getElementById(containerId);
+  if (!c) return;
+  c.querySelectorAll('select[name="hari[]"]').forEach(function(sel) {
+    var current = Math.min(parseInt(sel.value) || 1, durasi);
+    sel.innerHTML = buatOpsiHari(durasi, current);
+  });
+}
+
+function tambahItin(containerId) {
+  var mode   = containerId.indexOf('edit') >= 0 ? 'edit' : 'tambah';
+  var durasi = getDurasi(mode);
+  var c      = document.getElementById(containerId);
+  var baris  = buatBarisItin('', 1, '', durasi);
+  c.appendChild(baris);
+  updateNomorItin(c);
+  baris.querySelector('input[name="jam_mulai[]"]').focus();
+}
+
+function hapusItin(btn) {
+  var c = btn.closest('[id^="itinerary-list-"]');
+  btn.closest('.itin-row').remove();
+  updateNomorItin(c);
+}
+
+/* ── MAIN ── */
+document.addEventListener('DOMContentLoaded', function() {
+
+  /* Baris pertama itinerary modal tambah */
+  var itinTambah = document.getElementById('itinerary-list-tambah');
+  itinTambah.appendChild(buatBarisItin('', 1, '', 1));
+  updateNomorItin(itinTambah);
+
+  /* Durasi tambah → sync dropdown hari */
+  var durTambah = document.getElementById('tambah_durasi');
+  if (durTambah) {
+    durTambah.addEventListener('input', function() {
+      syncDropdownHari('itinerary-list-tambah', Math.max(1, parseInt(this.value) || 1));
+    });
+  }
+
+  /* Durasi edit → sync dropdown hari */
+  var durEdit = document.getElementById('edit_durasi');
+  if (durEdit) {
+    durEdit.addEventListener('input', function() {
+      syncDropdownHari('itinerary-list-edit', Math.max(1, parseInt(this.value) || 1));
+    });
+  }
+
+  /* ── Tombol Edit Paket ── */
+  document.querySelectorAll('.btn-edit').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id        = btn.dataset.id;
+      var nama      = btn.dataset.nama;
+      var kota      = btn.dataset.kota;
+      var kategori  = btn.dataset.kategori;
+      var harga     = btn.dataset.harga;
+      var durasi    = Math.max(1, parseInt(btn.dataset.durasi) || 1);
+      var minat_str = btn.dataset.minat     || '';
+      var deskripsi = btn.dataset.deskripsi || '';
+      var fas_str   = btn.dataset.fasilitas || '';
+      var it_str    = btn.dataset.itinerary || '';
+
+      document.getElementById('edit_id').value        = id;
+      document.getElementById('edit_nama').value      = nama;
+      document.getElementById('edit_kota').value      = kota;
+      document.getElementById('edit_kategori').value  = kategori;
+      document.getElementById('edit_harga').value     = harga;
+      document.getElementById('edit_durasi').value    = durasi;
+      document.getElementById('edit_deskripsi').value = deskripsi;
+
+      /* Minat checkboxes */
+      document.querySelectorAll('.minat-cb-edit').forEach(function(cb){ cb.checked = false; });
+      if (minat_str) {
+        minat_str.split(',').forEach(function(m) {
+          var cb = document.getElementById('cb_edit_' + m.trim());
+          if (cb) cb.checked = true;
+        });
+      }
+
+      /* Fasilitas */
+      var fcont = document.getElementById('fasilitas-list-edit');
+      fcont.innerHTML = '';
+      var fasArr = fas_str.trim()
+        ? fas_str.split(', ').map(function(f){ return f.trim(); }).filter(Boolean)
+        : ['Hotel', 'Makan', 'Transport', 'Guide', 'Asuransi', 'Tiket Wisata'];
+      fasArr.forEach(function(f){ fcont.appendChild(buatBarisF(f)); });
+
+      /* Itinerary
+         Format baru (tersimpan): "HH:MM-HH:MM~N~Kegiatan||HH:MM-HH:MM~N~Kegiatan||..."
+         Separator baris : ||
+         Separator field : ~ (jam ~ hari ~ kegiatan)
+      */
+      var icont = document.getElementById('itinerary-list-edit');
+      icont.innerHTML = '';
+      if (it_str.trim()) {
+        /*
+          Deteksi format DB secara otomatis:
+          - Format BARU  : "HH:MM-HH:MM~N~Kegiatan||..."   → ada karakter '~'
+          - Format LAMA  : "HH:MM-HH:MM|N: Kegiatan<br>..."→ ada '|' tapi tidak ada '~'
+          - Format LAMA2 : "HH:MM: Kegiatan<br>..."         → fallback tanpa '|'
+        */
+        var isFormatBaru = it_str.indexOf('~') >= 0;
+
+        if (isFormatBaru) {
+          /* ── Format baru: baris dipisah || ── */
+          it_str.split('||').forEach(function(row) {
+            if (!row.trim()) return;
+            var jam = '', hari = 1, keg = '';
+            var parts = row.split('~');
+            if (parts.length >= 3) {
+              jam  = parts[0].trim();
+              hari = parseInt(parts[1]) || 1;
+              keg  = parts.slice(2).join('~').trim();
+            } else if (parts.length === 2) {
+              jam = parts[0].trim();
+              keg = parts[1].trim();
+            } else {
+              keg = row.trim();
+            }
+            icont.appendChild(buatBarisItin(jam, hari, keg, durasi));
+          });
+        } else {
+          /* ── Format lama: baris dipisah <br> ── */
+          it_str.split('<br>').forEach(function(row) {
+            if (!row.trim()) return;
+            var jam = '', hari = 1, keg = '';
+            var pipeIdx  = row.indexOf('|');
+            var colonIdx = row.indexOf(': ');
+            if (pipeIdx >= 0) {
+              /* "HH:MM[-HH:MM]|N: Kegiatan" */
+              jam      = row.substring(0, pipeIdx).trim();
+              var rest = row.substring(pipeIdx + 1);
+              var ci   = rest.indexOf(': ');
+              hari     = parseInt(ci >= 0 ? rest.substring(0, ci) : rest) || 1;
+              keg      = ci >= 0 ? rest.substring(ci + 2).trim() : '';
+            } else if (colonIdx >= 0) {
+              /* "HH:MM: Kegiatan" */
+              jam = row.substring(0, colonIdx).trim();
+              keg = row.substring(colonIdx + 2).trim();
+            } else {
+              keg = row.trim();
+            }
+            icont.appendChild(buatBarisItin(jam, hari, keg, durasi));
+          });
+        }
+      }
+      if (icont.children.length === 0) {
+        icont.appendChild(buatBarisItin('', 1, '', durasi));
+      }
+      updateNomorItin(icont);
+
+      document.getElementById('formEditPaket').action = '/admin/paket/edit/' + id;
+      openModal('modalEditPaket');
+    });
+  });
+});
+</script>
+{% endblock %}

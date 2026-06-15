@@ -1,0 +1,138 @@
+{% extends "base_publik.html" %}
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+<div class="hero" data-aos="fade-up">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content" data-aos="fade-right" data-aos-delay="200">
+    <p class="hero-eyebrow">It's time to travel!</p>
+    <h1>Enjoy a Comfortable<br>Journey to<br><span>Amazing Destinations!</span></h1>
+    <button class="btn-book" onclick="window.location='/paket'">
+      <i data-lucide="arrow-right" style="width:16px;height:16px;stroke-width:2.5;"></i>
+      Book a Trip Now
+    </button>
+  </div>
+  <img class="hero-image"
+    src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=400&q=80"
+    alt="Balinese Dancer"
+    style="border-radius:20px;object-fit:cover;width:220px;"
+    data-aos="fade-left" data-aos-delay="400"/>
+    
+  <div class="hero-contact-bubble" data-aos="zoom-in" data-aos-delay="500">
+    <h4>Contact us :</h4>
+    <div class="contact-row">
+      <i data-lucide="phone" style="width:16px;height:16px;color:#25D366;fill:#25D366"></i>
+      {{ profil.telepon }}
+    </div>
+    <div class="contact-row">
+      <i data-lucide="instagram" style="width:16px;height:16px;color:#fd5949"></i>
+      travelku_indonesia
+    </div>
+  </div>
+</div>
+
+<div class="social-follow" data-aos="fade-right">
+  Follow
+  <div class="icons">
+    <div class="social-icon si-ig">
+      <i data-lucide="instagram" style="width:14px;height:14px;color:white"></i>
+    </div>
+    <div class="social-icon si-yt">
+      <i data-lucide="youtube" style="width:14px;height:14px;color:white"></i>
+    </div>
+    <div class="social-icon si-tw">
+      <i data-lucide="twitter" style="width:14px;height:14px;color:white"></i>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header" data-aos="fade-down">
+    <div>
+      <h2>Popular Destination</h2>
+      <p>Paket Wisata Terpopuler TravelKu</p>
+    </div>
+    <div class="nav-arrows">
+      <button class="arrow-btn" onclick="slideCards(-1)">
+        <i data-lucide="arrow-left" style="width:16px;height:16px"></i>
+      </button>
+      <button class="arrow-btn" onclick="slideCards(1)">
+        <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="cards-grid" id="cardsGrid">
+    {% for p in paket_unggulan %}
+    <div class="dest-card" data-aos="zoom-in" data-aos-delay="{{ loop.index * 100 }}">
+      
+      {% if p[4] %}
+      <img src="{{ url_for('static', filename='img/paket/' + p[4]) }}" alt="{{ p[1] }}"
+           onerror="this.src='https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&q=80'">
+      {% else %}
+      <img src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&q=80" alt="{{ p[1] }}">
+      {% endif %}
+      
+      <div class="card-body">
+        <div>
+          <div class="card-title">{{ p[1]|upper }}</div>
+          <div class="card-location" style="display:flex;align-items:center;gap:4px">
+            <i data-lucide="map-pin" style="width:12px;height:12px;color:var(--orange)"></i>
+            {{ p[2] }}
+          </div>
+          <div style="font-size:12px;color:var(--orange);margin-top:4px;font-weight:700">
+            Rp {{ "{:,}".format(p[3]).replace(',','.') }}
+          </div>
+        </div>
+        <div class="rating" style="display:flex;align-items:center;gap:2px">
+          <i data-lucide="star" style="width:12px;height:12px;color:#FAA935;fill:#FAA935"></i> {{ p[5] }}
+        </div>
+      </div>
+      <a href="/pesan/{{ p[0] }}" class="btn-book-card">Pesan Sekarang</a>
+    </div>
+    {% endfor %}
+  </div>
+  
+  <div class="carousel-dots" data-aos="fade-up">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<div class="section" style="background:linear-gradient(135deg,#FAA935,#e89520);padding:40px 48px;border-radius:24px;margin:0 24px 40px;color:white" data-aos="fade-up">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center">
+    <div>
+      <div style="font-size:36px;font-weight:800">{{ total_paket }}+</div>
+      <div style="font-size:14px;opacity:.9">Paket Wisata</div>
+    </div>
+    <div>
+      <div style="font-size:36px;font-weight:800">{{ total_pelanggan }}+</div>
+      <div style="font-size:14px;opacity:.9">Pelanggan Puas</div>
+    </div>
+    <div>
+      <div style="font-size:36px;font-weight:800">{{ total_pesanan }}+</div>
+      <div style="font-size:14px;opacity:.9">Perjalanan</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/homepage.js') }}"></script>
+<script>
+  // Pastikan inisialisasi ulang lucide render berjalan lancar setelah pemuatan konten dinamis
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+</script>
+<style>
+.btn-book-card {
+  display:block; text-align:center; background:#FAA935; color:white;
+  padding:8px; border-radius:0 0 16px 16px; font-weight:700; font-size:13px;
+  text-decoration:none; transition:.2s;
+}
+.btn-book-card:hover { background:#e89520; }
+</style>
+{% endblock %}

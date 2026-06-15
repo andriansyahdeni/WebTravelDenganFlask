@@ -1,0 +1,117 @@
+/* ===== GLOBAL RESET & BASE ===== */
+* {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  box-sizing: border-box;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar-item {
+  transition: all .2s;
+}
+.sidebar-item:hover,
+.sidebar-item.active {
+  background: #FAA935;
+  color: #fff;
+}
+.sidebar-item:hover i,
+.sidebar-item.active i {
+  color: #fff;
+}
+
+/* ===== CARDS ===== */
+.card-stat {
+  transition: transform .2s, box-shadow .2s;
+}
+.card-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .1);
+}
+
+/* ===== TABLE ===== */
+.table-row:hover {
+  background: #FFFBF5;
+}
+
+/* ===== BUTTONS ===== */
+.btn-accent {
+  background: #FAA935;
+  color: #fff;
+  transition: all .2s;
+}
+.btn-accent:hover {
+  background: #e89520;
+}
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  background: rgba(0, 0, 0, .4);
+  animation: fadeIn .2s;
+}
+.modal-content {
+  animation: slideUp .25s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== BADGES ===== */
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge-pending   { background: #FFF3CD; color: #856404; }
+.badge-confirmed { background: #D4EDDA; color: #155724; }
+.badge-completed { background: #D1ECF1; color: #0C5460; }
+.badge-cancelled { background: #F8D7DA; color: #721C24; }
+
+/* ===== FORM FOCUS ===== */
+select:focus,
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #FAA935;
+  box-shadow: 0 0 0 3px rgba(250, 169, 53, .15);
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #bbb; }
+
+/* ===== PAGE VISIBILITY ===== */
+.page { display: none; }
+.page.active-page { display: block; }
+
+.btn-accent {
+  background-color: #FAA935;
+  color: white;
+  transition: background-color 0.15s;
+}
+.btn-accent:hover { background-color: #e89520; }
+
+.sidebar-item.active {
+  background-color: #FFF3E0;
+  color: #FAA935;
+}
+.sidebar-item:hover:not(.active) {
+  background-color: #f9fafb;
+}

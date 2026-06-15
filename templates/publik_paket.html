@@ -1,0 +1,69 @@
+{% extends "base_publik.html" %}
+{% block title %}Paket Kami{% endblock %}
+
+{% block content %}
+<section class="hero-paket" data-aos="fade-down">
+  <h1>Paket Kami</h1>
+  <p>Silahkan memilih paket wisata yang kami tawarkan</p>
+  <div class="filter">
+    <a href="/paket" class="{% if kota_filter=='all' %}active{% endif %}">All</a>
+    <a href="/paket?kota=bandung" class="{% if kota_filter=='bandung' %}active{% endif %}">Paket Bandung</a>
+    <a href="/paket?kota=jogja" class="{% if kota_filter=='jogja' %}active{% endif %}">Paket Yogyakarta</a>
+    <a href="/paket?kota=bali" class="{% if kota_filter=='bali' %}active{% endif %}">Paket Bali</a>
+    <a href="/paket?kota=batu" class="{% if kota_filter=='batu' %}active{% endif %}">Paket Batu</a>
+  </div>
+</section>
+
+<section class="cards">
+  {% for p in paket_list %}
+  <div class="card {{ p[2]|lower }}" data-aos="zoom-in" data-aos-delay="{{ loop.index * 50 }}"
+       style="cursor:pointer" onclick="window.location='/paket/{{ p[0] }}'">
+
+    {% if p[8] %}
+    <img src="{{ url_for('static', filename='img/paket/' + p[8]) }}" alt="{{ p[1] }}"
+         onerror="this.src='https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&q=80'"
+         style="width:100%;height:200px;object-fit:cover;border-radius:12px 12px 0 0">
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&q=80" alt="{{ p[1] }}"
+         style="width:100%;height:200px;object-fit:cover;border-radius:12px 12px 0 0">
+    {% endif %}
+
+    <div style="padding:16px">
+      <h3 style="margin:0 0 6px;font-size:16px;font-weight:700;color:#1a1a2e;">{{ p[1] }}</h3>
+      <p style="font-size:12px;color:#888;margin:0 0 4px;display:flex;align-items:center;gap:4px">
+        <i data-lucide="map-pin" style="width:12px;height:12px;color:#FAA935"></i> {{ p[2] }} &nbsp;|&nbsp; {{ p[3] }} &nbsp;|&nbsp; {{ p[5] }} Hari
+      </p>
+      <p style="font-size:13px;color:#555;margin:0 0 8px;line-height:1.4;">{{ p[7][:80] if p[7] else '' }}{% if p[7] and p[7]|length > 80 %}...{% endif %}</p>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-weight:800;color:#FAA935;font-size:15px">Rp {{ "{:,}".format(p[4]).replace(',','.') }}</span>
+        <span style="font-size:13px;font-weight:600;color:#444;display:flex;align-items:center;gap:3px">
+          <i data-lucide="star" style="width:14px;height:14px;color:#FAA935;fill:#FAA935"></i> {{ p[9] }}
+        </span>
+      </div>
+
+      <!-- Dua tombol: Detail & Pesan -->
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <a href="/paket/{{ p[0] }}"
+           onclick="event.stopPropagation()"
+           style="flex:1;display:block;text-align:center;background:#1a1a2e;color:white;padding:8px 10px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;transition:.2s"
+           onmouseover="this.style.background='#2d2d4e'" onmouseout="this.style.background='#1a1a2e'">
+          Lihat Detail
+        </a>
+        <a href="/pesan/{{ p[0] }}"
+           onclick="event.stopPropagation()"
+           style="flex:1;display:block;text-align:center;background:#FAA935;color:white;padding:8px 10px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;transition:.2s"
+           onmouseover="this.style.background='#e89520'" onmouseout="this.style.background='#FAA935'">
+          Pesan
+        </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1/-1;text-align:center;padding:60px;color:#888" data-aos="fade-up">
+    <i data-lucide="folder-open" style="width:48px;height:48px;margin:0 auto 12px;color:#ccc"></i>
+    <p style="font-size:15px;margin-bottom:8px;">Tidak ada paket wisata yang tersedia untuk kota ini.</p>
+    <a href="/paket" style="color:#FAA935;font-weight:700;text-decoration:none;font-size:14px;">Lihat Semua Paket</a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}
